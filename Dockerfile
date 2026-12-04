@@ -11,7 +11,7 @@
 # Runs on the build host's own architecture: everything it hands to later stages
 # (dist/, api/, data/, the sidecar) is plain JS and HTML, and npm ci, tsc and
 # vite crash or crawl under QEMU when a multi-platform build targets arm64.
-FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS builder
+FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS builder
 
 WORKDIR /app
 ENV npm_config_install_links=true
@@ -42,7 +42,7 @@ RUN npx tsc && npx vite build
 RUN test -s dist/500.html
 
 # ── Stage 2: Runtime dependencies ───────────────────────────────────────────
-FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS runtime-deps
+FROM node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS runtime-deps
 
 WORKDIR /app
 
@@ -56,7 +56,7 @@ COPY docker/runtime-package-lock.json ./package-lock.json
 RUN npm ci --omit=dev --omit=optional --ignore-scripts
 
 # ── Stage 3: Runtime ─────────────────────────────────────────────────────────
-FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS final
+FROM node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS final
 
 # nginx + supervisord
 RUN apk add --no-cache nginx supervisor gettext && \
